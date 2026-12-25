@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-TW" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#141619">
+  <meta name="apple-mobile-web-app-title" content="像素剝離">
+  <meta name="application-name" content="像素剝離">
+  <meta name="description" content="像素剝離（Pixel Peel）— 投影大螢幕與聚會專用色塊漸顯猜詞大戰，100% 離線零廣告，支援自訂內部梗題庫、懸疑加速節拍與隊伍搶答計分。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="像素剝離 Pixel Peel">
+  <meta property="og:description" content="投影大螢幕與聚會專用色塊漸顯猜詞大戰，100% 離線零廣告，越早猜中得分越高。">
+  <title>像素剝離</title>
+  <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/pixel-peel/">
+  <meta property="og:image" content="https://peterkuo.github.io/pixel-peel/icons/app-512.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://peterkuo.github.io/pixel-peel/">
+  <link rel="sitemap" type="application/xml" href="https://peterkuo.github.io/pixel-peel/sitemap.xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./word-packs.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">像素剝離</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small><span class="beta-tag"> · Beta</span><span class="author-by"> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Sound" aria-pressed="true">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"></path>
+            <path d="m22 9-6 6"></path>
+            <path d="m16 9 6 6"></path>
+          </svg>
+        </button>
+        <button id="btnFullscreen" class="icon-btn" type="button" aria-label="Fullscreen" hidden>
+          <svg id="iconFsEnter" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+            <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+            <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+          </svg>
+          <svg id="iconFsExit" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+            <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+            <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+            <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+          </svg>
+        </button>
+        <button id="btnShare" class="icon-btn" type="button" aria-label="Share">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
+          </svg>
+        </button>
+        <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="main-stage">
+      <!-- ==================== SETUP SCREEN ==================== -->
+      <section id="screenSetup" class="screen screen-setup" aria-labelledby="setupHeading">
+        <div class="setup-intro">
+          <h1 id="setupHeading" class="setup-headline">色塊漸顯・搶喊猜詞大戰</h1>
+          <span id="setupTotalMeta" class="meta-num">125</span>
+        </div>
+
+        <div class="setup-block">
+          <div class="section-head">
+            <h2 id="packSectionLabel">選擇題庫</h2>
+          </div>
+          <div id="packGrid" class="pack-grid" role="radiogroup" aria-labelledby="packSectionLabel"></div>
+        </div>
+
+        <div class="setup-row-split">
+          <div class="setup-block">
+            <h2 id="speedSectionLabel">揭露速度</h2>
+            <div id="speedGroup" class="segmented" role="radiogroup" aria-labelledby="speedSectionLabel">
+              <button type="button" class="seg-btn" data-speed="25" role="radio" aria-checked="false">
+                <span class="seg-label" id="speedSlowLabel">慢</span>
+                <span class="seg-num">25s</span>
+              </button>
+              <button type="button" class="seg-btn active" data-speed="18" role="radio" aria-checked="true">
+                <span class="seg-label" id="speedNormalLabel">標準</span>
+                <span class="seg-num">18s</span>
+              </button>
+              <button type="button" class="seg-btn" data-speed="12" role="radio" aria-checked="false">
+                <span class="seg-label" id="speedFastLabel">快</span>
+                <span class="seg-num">12s</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setup-block">
+            <h2 id="teamSectionLabel">計分隊數</h2>
+            <div id="teamCountGroup" class="segmented" role="radiogroup" aria-labelledby="teamSectionLabel">
+              <button type="button" class="seg-btn active" data-teams="2" role="radio" aria-checked="true">2</button>
+              <button type="button" class="seg-btn" data-teams="3" role="radio" aria-checked="false">3</button>
+              <button type="button" class="seg-btn" data-teams="4" role="radio" aria-checked="false">4</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-cta-wrap">
+          <button id="btnStartGame" class="btn-hero" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span id="btnStartGameLabel">開始遊戲</span>
+          </button>
+          <p id="setupKeyHint" class="key-hint">空白鍵 開始／定格 · Enter 揭曉 · N 下一題</p>
+        </div>
+      </section>
+
+      <!-- ==================== ACTIVE PLAY SCREEN ==================== -->
+      <section id="screenPlay" class="screen screen-play" hidden>
+        <div class="hud-bar">
+          <div class="hud-left">
+            <button id="btnBackSetup" class="chip-btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              <span id="btnBackSetupLabel">重選題庫</span>
+            </button>
+            <span id="hudPackBadge" class="hud-badge"></span>
+            <span id="hudRoundNum" class="hud-num" dir="ltr">1 / 25</span>
+          </div>
+
+          <div class="hud-right" dir="ltr">
+            <span id="statusPill" class="status-pill" data-state="ready">待命</span>
+            <div class="meter-readout">
+              <span id="revealPctLabel" class="meter-caption">顯影進度</span>
+              <output id="revealPct" class="meter-value">0%</output>
+            </div>
+            <span id="bonusBadge" class="bonus-badge" data-tier="5">+5</span>
+          </div>
+        </div>
+
+        <div class="canvas-bezel" id="canvasBezel">
+          <canvas id="peelCanvas" aria-label="Pixel Peel Stage"></canvas>
+          <div id="canvasOverlay" class="canvas-overlay">
+            <p id="canvasPrompt" class="canvas-prompt">按「開始揭露」或空白鍵</p>
+          </div>
+          <div id="answerHintBar" class="answer-hint-bar" hidden></div>
+          <div class="bezel-progress" aria-hidden="true">
+            <div id="peelProgressFill" class="bezel-progress-fill"></div>
+            <span class="tier-tick" style="left:25%"></span>
+            <span class="tier-tick" style="left:50%"></span>
+            <span class="tier-tick" style="left:75%"></span>
+          </div>
+        </div>
+
+        <div class="controls-dock">
+          <button id="btnPrimaryPeel" class="dock-btn dock-primary" type="button">
+            <svg id="iconPlayPeel" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <svg id="iconFreezePeel" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+            <span id="btnPrimaryLabel">開始揭露</span>
+            <kbd class="key-badge">Space</kbd>
+          </button>
+
+          <button id="btnReveal" class="dock-btn dock-reveal" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span id="btnRevealLabel">揭曉正解</span>
+            <kbd class="key-badge">Enter</kbd>
+          </button>
+
+          <button id="btnNext" class="dock-btn dock-secondary" type="button">
+            <span id="btnNextLabel">下一題</span>
+            <kbd class="key-badge">N</kbd>
+          </button>
+
+          <button id="btnReplay" class="dock-btn dock-ghost" type="button" aria-label="Replay">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span id="btnReplayLabel">重播</span>
+          </button>
+        </div>
+
+        <section id="scoreboard" class="scoreboard" aria-label="Scoreboard"></section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Help & Settings Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">說明與設定</h2>
+      <button id="close" class="icon-btn" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 id="howTitle">快速上手與快捷鍵</h3>
+      <p id="howBody1"></p>
+      <p id="howBody2"></p>
+      <p id="howKeys" class="shortcut-note"></p>
+    </section>
+
+    <section class="help-section">
+      <div class="label-row">
+        <h3 id="customTitle">自訂題庫</h3>
+        <span id="customCountLabel" class="meta-num">0</span>
+      </div>
+      <p id="customDesc"></p>
+      <textarea id="customInput" rows="5" spellcheck="false"></textarea>
+      <div class="custom-actions">
+        <button id="btnSaveCustom" class="dlg-btn dlg-primary" type="button">儲存並使用</button>
+        <button id="btnClearCustom" class="dlg-btn" type="button">清空自訂</button>
+      </div>
+    </section>
+
+    <section class="help-section prefs-section">
+      <h3 id="prefsTitle">舞台與偏好設定</h3>
+      <div class="pref-row">
+        <label id="prefThemeLabel" for="prefTheme">舞台配色</label>
+        <select id="prefTheme">
+          <option id="optThemeDark" value="dark">深色投影舞台（預設）</option>
+          <option id="optThemeLight" value="light">暖白高對比亮色</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label id="prefHintLabel" for="prefHint">顯示題庫分類提示</label>
+        <select id="prefHint">
+          <option id="optHintOn" value="on">顯示分類</option>
+          <option id="optHintOff" value="off">隱藏分類</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label id="langLabel" for="language" data-text="language">語言</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <div class="pref-teams-block">
+        <span id="prefTeamsLabel" class="pref-sublabel">自訂隊伍名稱</span>
+        <div id="teamNamesGrid" class="team-names-grid">
+          <input id="teamName0" type="text" maxlength="14" autocomplete="off" aria-label="Team 1 name">
+          <input id="teamName1" type="text" maxlength="14" autocomplete="off" aria-label="Team 2 name">
+          <input id="teamName2" type="text" maxlength="14" autocomplete="off" aria-label="Team 3 name">
+          <input id="teamName3" type="text" maxlength="14" autocomplete="off" aria-label="Team 4 name">
+        </div>
+      </div>
+      <div class="pref-reset-row">
+        <button id="btnResetScores" class="dlg-btn dlg-danger" type="button">歸零所有分數</button>
+      </div>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="pixel-peel.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pixel-peel&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="shareFallbackBar" class="share-fallback-bar" role="region" aria-label="Share link" hidden>
+    <label for="shareFallbackInput" data-text="shareManual">Copy this link to share:</label>
+    <div class="share-fallback-row">
+      <input id="shareFallbackInput" type="text" readonly dir="ltr">
+      <button id="shareFallbackClose" class="dlg-btn" type="button" data-text="close">Close</button>
+    </div>
+  </div>
+</body>
+</html>
