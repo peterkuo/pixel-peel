@@ -19,7 +19,12 @@
 - 歷史版本：首版 `history/index.json` 為 `[]`。
 
 ## 預覽與驗證狀態
-- 版號：`v001 · Beta`（待後續實測與發布更新提交雜湊與正式站驗證結果）。
+- 版號：`v001 · Beta`（已推送至 `origin/main` 並完成 GitHub Pages `built` 建置）。
+- 靜態與離線驗證：`node --test tools/verify.mjs` **19/19 PASS**。
+- 穩定度靜態快篩：`stability-lint.mjs pixel-peel --strict` **0 error / 0 warn**。
+- 混沌煙霧測試：`stability-smoke.mjs pixel-peel` **5/5 gates PASS**。
+- 產品 E2E（Edge Headless CDP）：Setup、Canvas 顯影、定格鎖定（19%）、揭曉正解、鍵盤 `Space / Enter / N / 1`、計分 `5→4`、自訂題庫 3 題、`localStorage` 重載保留、手機 390×844 亮色主題、`de`／`ar` RTL 零溢位、`file://offline.html` 皆 **0 error / 0 overflow**，並已完成截圖視覺檢視。
+- 正式站端點驗證：本機對 `peterkuo.github.io:443` 連線逾時（環境限制，與 `spot-report` 相同），故以 GitHub API 核實 `pages` 與 `pages/builds/latest` 皆為 `status: built`、`error: null`、`https_enforced: true`（commit `393984ad187ecaf2eec3ec11a19ff589c3374521`）。待外部網路可連時補跑 `node tools/smoke.mjs --url https://peterkuo.github.io/pixel-peel/`。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -31,10 +36,15 @@ node ../webapp-kit/tools/stability-smoke.mjs pixel-peel
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/pixel-peel`（`main` 分支）
-- 正式網址：`https://peterkuo.github.io/pixel-peel/`
-- 發布狀態：進行中（待更新）
+- 儲存庫：<https://github.com/peterkuo/pixel-peel>（`main` 分支）
+- 首次發布提交：`393984ad187ecaf2eec3ec11a19ff589c3374521`
+- Pages 來源：`main` / `/`（`https_enforced: true`，建置狀態：`built`，更新時間：`2026-12-25T10:43:30Z`）
+- 正式網址：<https://peterkuo.github.io/pixel-peel/>
+- Local 清單：已以 `node tools/catalog.mjs --add pixel-peel "像素剝離"` 登記於 `catalog.local`（`--refresh` 因本機連外逾時或 4417 未開略過）。
+- 公開目錄佇列：已投遞 `directory-queue.mjs`（`id: 38`，`status: pending`，`v001`）。
 
 ## 已知限制與下一步
+- `.github/workflows/verify.yml` 因當前 GitHub OAuth Token 缺少 `workflow` scope 被遠端拒絕，已從首版移除；若後續補齊 `workflow` 權限可再加回 CI 工作流程。
+- 本機對 `peterkuo.github.io:443` 連線逾時，尚未從本機完成 HTTPS `200` 實拉驗證（已確認 Pages API `built`）；另建議外部網路或手機實機驗證音效、全螢幕與 iOS 加入主畫面流程。
 - Beta 期僅提供完整 `zh-TW` 與 `en` 雙語遊戲介面及題庫，其餘 16 語系提供完整系統外殼與公開目錄當地名稱。
 - 轉正（移除 `Beta` 標記）前須通過 `webapp-kit/docs/PERSONA-QA.md` 5 角色黑盒假人驗貨。
