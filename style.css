@@ -7,13 +7,13 @@
   --border-strong: #464e5c;
   --ink: #f3f0e8;
   --ink-muted: #a6aab2;
-  --ink-subtle: #787e89;
+  --ink-subtle: #949ba8;
   --accent: #e05a2b;
   --accent-hover: #f06737;
   --accent-soft: rgba(224, 90, 43, 0.16);
-  --ok: #2e8555;
-  --ok-hover: #359761;
-  --ok-soft: rgba(46, 133, 85, 0.18);
+  --ok: #43b574;
+  --ok-hover: #4ec782;
+  --ok-soft: rgba(67, 181, 116, 0.18);
   --brass: #d49a2a;
   --danger: #cf4a4a;
   --radius: 12px;
@@ -128,8 +128,8 @@ button {
 }
 
 .icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -263,6 +263,29 @@ a:focus-visible {
 .pack-card.active {
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+.pack-card-all {
+  grid-column: 1 / -1;
+  min-height: 68px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pack-card-all-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pack-card-all-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .pack-card-top {
@@ -409,8 +432,8 @@ a:focus-visible {
 }
 
 .chip-btn {
-  min-height: 36px;
-  padding: 0 11px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -420,6 +443,16 @@ a:focus-visible {
   gap: 5px;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.chip-undo {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.chip-undo:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .chip-btn:hover {
@@ -620,6 +653,10 @@ html[data-theme="light"] .canvas-prompt {
   gap: 10px;
 }
 
+.controls-dock[data-phase="revealed"] {
+  grid-template-columns: 1.8fr 1.25fr auto;
+}
+
 .dock-btn {
   min-height: 54px;
   padding: 0 16px;
@@ -779,8 +816,8 @@ html[data-theme="light"] .canvas-prompt {
 }
 
 .score-btn-minus {
-  width: 40px;
-  padding: 0;
+  min-width: 44px;
+  padding: 0 8px;
   color: var(--ink-muted);
 }
 
@@ -875,7 +912,7 @@ dialog::backdrop {
 }
 
 .dlg-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
@@ -1080,6 +1117,9 @@ dialog footer {
 /* ==================== TOAST & SHARE FALLBACK ==================== */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: none;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%) translateY(14px);
@@ -1097,6 +1137,10 @@ dialog footer {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.toast:popover-open {
+  display: block;
 }
 
 .toast.visible {
@@ -1147,6 +1191,10 @@ dialog footer {
 
   .controls-dock {
     grid-template-columns: 1.25fr 1fr auto;
+  }
+
+  .controls-dock[data-phase="revealed"] {
+    grid-template-columns: 1.25fr auto;
   }
 
   .dock-primary {

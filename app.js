@@ -4,6 +4,7 @@
   const STORAGE_KEY = 'pixel-peel:v1:state';
   const RTL_LANGS = new Set(['ar']);
   const PACK_ICONS = {
+    all: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>',
     music: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>',
     utensils: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>',
     film: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M7 4v16"></path><path d="M17 4v16"></path><path d="M2 12h20"></path></svg>',
@@ -68,12 +69,14 @@
     progress: 0, // 0..1
     frozenProgress: null,
     roundAwardedTeam: -1,
+    lastScoreAction: null,
     seed: 1337,
     resetConfirmUntil: 0
   };
 
   let customItems = parseCustomDeck(state.customRaw);
-  if (state.packId === 'custom' && customItems.length === 0) {
+  const validPackIds = new Set(['all', 'custom', ...WORD_PACKS.map(p => p.id)]);
+  if (!validPackIds.has(state.packId) || (state.packId === 'custom' && customItems.length === 0)) {
     state.packId = WORD_PACKS[0].id;
   }
 
@@ -113,6 +116,8 @@
     btnBackSetupLabel: el('btnBackSetupLabel'),
     hudPackBadge: el('hudPackBadge'),
     hudRoundNum: el('hudRoundNum'),
+    btnUndoScore: el('btnUndoScore'),
+    btnUndoScoreLabel: el('btnUndoScoreLabel'),
     statusPill: el('statusPill'),
     revealPctLabel: el('revealPctLabel'),
     revealPct: el('revealPct'),
@@ -123,6 +128,7 @@
     canvasPrompt: el('canvasPrompt'),
     answerHintBar: el('answerHintBar'),
     peelProgressFill: el('peelProgressFill'),
+    controlsDock: el('controlsDock'),
     btnPrimaryPeel: el('btnPrimaryPeel'),
     iconPlayPeel: el('iconPlayPeel'),
     iconFreezePeel: el('iconFreezePeel'),
@@ -205,17 +211,28 @@
     return defaults[index] || ('Team ' + (index + 1));
   }
 
-  // ==================== TOAST ====================
+  // ==================== TOAST (Top Layer Popover) ====================
   let toastTimer = null;
   function showToast(text) {
     if (!dom.toast) return;
     dom.toast.textContent = text;
+    if (typeof dom.toast.showPopover === 'function') {
+      try {
+        if (dom.toast.matches(':popover-open')) dom.toast.hidePopover();
+        dom.toast.showPopover();
+      } catch { /* fallback to fixed overlay */ }
+    }
     dom.toast.classList.add('visible');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       dom.toast.classList.remove('visible');
+      if (typeof dom.toast.hidePopover === 'function') {
+        try {
+          if (dom.toast.matches(':popover-open')) dom.toast.hidePopover();
+        } catch { /* ignore */ }
+      }
       toastTimer = null;
-    }, 1850);
+    }, 2000);
   }
 
   // ==================== WEBAUDIO SYNTH ====================
@@ -575,12 +592,14 @@
           continue;
         }
 
-        // Unpeeled block: discrete quantized tone from stroke density so silhouettes tease!
-        const d = cellDensities[idx] || 0;
+        // Unpeeled block: in 'ready' phase keep uniform curtain tiles to prevent pre-start silhouette spoilers.
         let fill = pal.tileBase;
-        if (d > 0.42) fill = pal.tileHigh;
-        else if (d > 0.25) fill = pal.tileMid;
-        else if (d > 0.14) fill = pal.tileLow;
+        if (state.phase !== 'ready') {
+          const d = cellDensities[idx] || 0;
+          if (d > 0.42) fill = pal.tileHigh;
+          else if (d > 0.25) fill = pal.tileMid;
+          else if (d > 0.14) fill = pal.tileLow;
+        }
 
         ctx2d.fillStyle = fill;
         ctx2d.fillRect(x, y, cellW, cellH);
@@ -648,6 +667,18 @@
   function activePackMeta() {
     if (state.packId === 'custom') {
       return { id: 'custom', title: tUi('customPackName'), items: customItems };
+    }
+    if (state.packId === 'all') {
+      const locale = packLocale();
+      const combined = [];
+      for (const pack of WORD_PACKS) {
+        const catTitle = pack.title[locale] || pack.title.en;
+        const list = pack.items[locale] || pack.items.en;
+        for (const item of list) {
+          combined.push({ word: item.word, hint: item.hint, category: catTitle });
+        }
+      }
+      return { id: 'all', title: tUi('allPackName'), items: combined };
     }
     const found = WORD_PACKS.find(p => p.id === state.packId) || WORD_PACKS[0];
     return {
@@ -734,7 +765,7 @@
   }
 
   function revealAnswer() {
-    if (state.screen !== 'play') return;
+    if (state.screen !== 'play' || state.phase === 'revealed') return;
     stopLoop();
     if (state.frozenProgress === null && state.progress < 1) {
       state.frozenProgress = state.progress;
@@ -776,7 +807,14 @@
   function awardTeam(teamIdx, deltaOverride) {
     if (teamIdx < 0 || teamIdx >= state.teamCount) return;
     const pts = typeof deltaOverride === 'number' ? deltaOverride : activeBonusPts();
-    const nextVal = Math.max(0, Math.min(9999, state.scores[teamIdx] + pts));
+    const prevScore = state.scores[teamIdx];
+    const nextVal = Math.max(0, Math.min(9999, prevScore + pts));
+    if (nextVal === prevScore) return;
+    state.lastScoreAction = {
+      teamIdx,
+      prevScore,
+      prevAwardedTeam: state.roundAwardedTeam
+    };
     state.scores[teamIdx] = nextVal;
     if (pts > 0 && typeof deltaOverride !== 'number') {
       state.roundAwardedTeam = teamIdx;
@@ -786,7 +824,25 @@
       showToast(tUi('scoreAdjusted', { team: getTeamLabel(teamIdx), delta: (pts >= 0 ? '+' : '') + pts }));
     }
     persist();
+    syncUndoButton();
     renderScoreboard();
+  }
+
+  function undoLastScore() {
+    const act = state.lastScoreAction;
+    if (!act) return;
+    state.scores[act.teamIdx] = act.prevScore;
+    state.roundAwardedTeam = act.prevAwardedTeam;
+    state.lastScoreAction = null;
+    persist();
+    syncUndoButton();
+    renderScoreboard();
+    showToast(tUi('scoreUndoneToast', { team: getTeamLabel(act.teamIdx) }));
+  }
+
+  function syncUndoButton() {
+    if (!dom.btnUndoScore) return;
+    dom.btnUndoScore.hidden = !state.lastScoreAction;
   }
 
   // ==================== UI RENDERING ====================
@@ -805,8 +861,11 @@
   function updatePlayHud() {
     const meta = activePackMeta();
     dom.hudPackBadge.hidden = !state.showHint;
-    dom.hudPackBadge.textContent = meta.title;
+    dom.hudPackBadge.textContent = (state.packId === 'all' && state.currentClue?.category)
+      ? state.currentClue.category
+      : meta.title;
     dom.hudRoundNum.textContent = `${Math.min(state.deckIndex + 1, Math.max(1, state.deck.length))} / ${Math.max(1, state.deck.length)}`;
+    syncUndoButton();
 
     dom.statusPill.dataset.state = state.phase;
     const statusMap = {
@@ -827,6 +886,9 @@
     } else {
       dom.answerHintBar.hidden = true;
     }
+
+    if (dom.controlsDock) dom.controlsDock.dataset.phase = state.phase;
+    dom.btnNext.hidden = state.phase === 'revealed';
 
     if (state.phase === 'peeling') {
       dom.btnPrimaryLabel.textContent = tUi('btnFreeze');
@@ -900,8 +962,26 @@
     const localeKey = packLocale();
     let totalBuiltIn = 0;
     for (const pack of WORD_PACKS) {
+      totalBuiltIn += pack.items[localeKey].length;
+    }
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'pack-card pack-card-all' + (state.packId === 'all' ? ' active' : '');
+    allBtn.setAttribute('role', 'radio');
+    allBtn.setAttribute('aria-checked', String(state.packId === 'all'));
+    allBtn.innerHTML = `<div class="pack-card-all-main">${PACK_ICONS.all}<div class="pack-card-all-text"><span class="pack-card-title"></span><span class="pack-card-sub"></span></div></div><span class="pack-card-count">${totalBuiltIn}</span>`;
+    allBtn.querySelector('.pack-card-title').textContent = tUi('allPackName');
+    allBtn.querySelector('.pack-card-sub').textContent = tUi('allPackSub');
+    allBtn.addEventListener('click', () => {
+      state.packId = 'all';
+      persist();
+      renderSetupPacks();
+    });
+    dom.packGrid.append(allBtn);
+
+    for (const pack of WORD_PACKS) {
       const count = pack.items[localeKey].length;
-      totalBuiltIn += count;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pack-card' + (state.packId === pack.id ? ' active' : '');
@@ -986,6 +1066,7 @@
     dom.btnStartGameLabel.textContent = tUi('startGame');
     dom.setupKeyHint.textContent = tUi('setupHint');
     dom.btnBackSetupLabel.textContent = tUi('btnSetup');
+    dom.btnUndoScoreLabel.textContent = tUi('btnUndoScore');
     dom.revealPctLabel.textContent = tUi('revealPctLabel');
     dom.btnRevealLabel.textContent = tUi('btnReveal');
     dom.btnNextLabel.textContent = tUi('btnNext');
@@ -1016,6 +1097,7 @@
     dom.teamInputs.forEach((inp, idx) => {
       inp.placeholder = defaults[idx] || ('Team ' + (idx + 1));
       inp.value = state.teamNames[idx] || '';
+      inp.hidden = idx >= state.teamCount;
     });
 
     const feedbackLink = el('feedback');
@@ -1055,6 +1137,7 @@
     dom.customCountLabel.textContent = tUi('customCount', { n: parseCustomDeck(state.customRaw).length });
     dom.prefTheme.value = state.theme;
     dom.prefHint.value = state.showHint ? 'on' : 'off';
+    dom.teamInputs.forEach((inp, idx) => { inp.hidden = idx >= state.teamCount; });
     if (typeof dom.helpDialog.showModal === 'function') {
       if (!dom.helpDialog.open) dom.helpDialog.showModal();
     } else {
@@ -1062,34 +1145,94 @@
     }
   }
 
-  // ==================== SHARE ====================
+  // ==================== SHARE & DECK HASH ====================
+  function encodeDeckHash(rawText) {
+    try {
+      const bytes = new TextEncoder().encode(rawText.trim());
+      if (!bytes.length || bytes.length > 2400) return '';
+      let bin = '';
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    } catch {
+      return '';
+    }
+  }
+
+  function decodeDeckHash(encoded) {
+    try {
+      if (!encoded || encoded.length > 3600) return '';
+      const padded = encoded.replaceAll('-', '+').replaceAll('_', '/') + '==='.slice((encoded.length + 3) % 4);
+      const bin = atob(padded);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    } catch {
+      return '';
+    }
+  }
+
+  function tryImportDeckFromHash() {
+    try {
+      const hash = location.hash || '';
+      const match = hash.match(/deck=([A-Za-z0-9_-]+)/);
+      if (!match) return;
+      const decoded = decodeDeckHash(match[1]);
+      const parsed = parseCustomDeck(decoded);
+      if (!parsed.length) return;
+      state.customRaw = decoded;
+      customItems = parsed;
+      state.packId = 'custom';
+      persist();
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch { /* ignore file:// restrictions */ }
+      setTimeout(() => showToast(tUi('customImportedToast', { n: parsed.length })), 250);
+    } catch { /* ignore malformed hash */ }
+  }
+
   function shareApp() {
-    const url = /^https?:/.test(location.protocol)
+    const baseUrl = /^https?:/.test(location.protocol)
       ? location.origin + location.pathname
       : 'https://peterkuo.github.io/pixel-peel/';
+    let url = baseUrl;
+    let text = tUi('shareText');
+    let copiedToast = tShell('shareCopied');
     const title = tUi('shareTitle');
-    const text = tUi('shareText');
+
+    if (state.packId === 'custom' && customItems.length > 0) {
+      const encoded = encodeDeckHash(state.customRaw);
+      if (encoded) {
+        url = baseUrl + '#deck=' + encoded;
+        copiedToast = tUi('shareCustomCopied', { n: customItems.length });
+      }
+    } else if (state.scores.slice(0, state.teamCount).some(s => s > 0)) {
+      const summary = Array.from({ length: state.teamCount }, (_, i) => `${getTeamLabel(i)} ${state.scores[i]}`).join(' · ');
+      text = tUi('shareScoreReport', { summary });
+      copiedToast = tUi('shareScoreCopied');
+    }
+
     if (navigator.share) {
       try {
         navigator.share({ title, text, url }).catch(err => {
-          if (err?.name !== 'AbortError') fallbackCopyShare(url);
+          if (err?.name !== 'AbortError') fallbackCopyShare(url, copiedToast, text !== tUi('shareText') ? text + ' ' + url : url);
         });
         return;
       } catch { /* fallback below */ }
     }
-    fallbackCopyShare(url);
+    fallbackCopyShare(url, copiedToast, text !== tUi('shareText') ? text + ' ' + url : url);
   }
 
-  function fallbackCopyShare(url) {
+  function fallbackCopyShare(url, toastMsg, copyPayload) {
+    const payload = copyPayload || url;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
-        navigator.clipboard.writeText(url)
-          .then(() => showToast(tShell('shareCopied')))
-          .catch(() => openShareBar(url));
+        navigator.clipboard.writeText(payload)
+          .then(() => showToast(toastMsg || tShell('shareCopied')))
+          .catch(() => openShareBar(payload));
         return;
       } catch { /* open manual bar */ }
     }
-    openShareBar(url);
+    openShareBar(payload);
   }
 
   function openShareBar(url) {
@@ -1125,12 +1268,14 @@
     const btn = ev.target.closest('[data-teams]');
     if (!btn) return;
     state.teamCount = Number(btn.dataset.teams);
+    dom.teamInputs.forEach((inp, idx) => { inp.hidden = idx >= state.teamCount; });
     persist();
     syncSegmentedButtons();
   });
 
   dom.btnStartGame.addEventListener('click', startGame);
   dom.btnBackSetup.addEventListener('click', backToSetup);
+  dom.btnUndoScore.addEventListener('click', undoLastScore);
   dom.btnPrimaryPeel.addEventListener('click', togglePeel);
   dom.btnReveal.addEventListener('click', revealAnswer);
   dom.btnNext.addEventListener('click', nextClue);
@@ -1178,6 +1323,7 @@
     persist();
     dom.customCountLabel.textContent = tUi('customCount', { n: parsed.length });
     renderSetupPacks();
+    if (dom.helpDialog.open) dom.helpDialog.close();
     if (state.screen === 'play') {
       buildShuffledDeck();
       loadCurrentClue();
@@ -1245,9 +1391,11 @@
     state.resetConfirmUntil = 0;
     state.scores = [0, 0, 0, 0];
     state.roundAwardedTeam = -1;
+    state.lastScoreAction = null;
     dom.btnResetScores.classList.remove('confirming');
     dom.btnResetScores.textContent = tUi('resetScores');
     persist();
+    syncUndoButton();
     if (state.screen === 'play') renderScoreboard();
     showToast(tUi('scoresResetToast'));
   });
@@ -1278,7 +1426,6 @@
       ev.preventDefault();
       if (!ev.repeat) togglePeel();
     } else if (ev.key === 'Enter') {
-      if (ev.target?.tagName === 'BUTTON') return;
       ev.preventDefault();
       if (!ev.repeat) revealAnswer();
     } else if (ev.key === 'n' || ev.key === 'N') {
@@ -1328,6 +1475,7 @@
   }
 
   // ==================== BOOT ====================
+  tryImportDeckFromHash();
   populateLanguageSelect();
   syncSegmentedButtons();
   applyTheme();

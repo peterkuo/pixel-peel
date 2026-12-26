@@ -19,12 +19,17 @@
 - 歷史版本：首版 `history/index.json` 為 `[]`。
 
 ## 預覽與驗證狀態
-- 版號：`v001 · Beta`（已推送至 `origin/main` 並完成 GitHub Pages `built` 建置）。
-- 靜態與離線驗證：`node --test tools/verify.mjs` **19/19 PASS**。
-- 穩定度靜態快篩：`stability-lint.mjs pixel-peel --strict` **0 error / 0 warn**。
+- 版號：`v002 · Beta`（依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）。
+- **v002 修繕摘要**：
+  1. **消除待命期剪影劇透**：`renderCanvas()` 於 `state.phase === 'ready'` 統一以 `pal.tileBase` 簾幕覆蓋，進入 `peeling` 後才呈現四階筆畫密度色塊。
+  2. **修復 `Enter` 焦點劫持與雙「下一題」冗餘**：移除遊玩中 `Enter` 被 `<button>` 焦點攔截的限制（`revealAnswer()` 並防重複觸發）；進入 `revealed` 後隱藏 `#btnNext` 並重排 `.controls-dock`，僅保留主按鈕「下一題（Space）」。
+  3. **Top Layer Toast（R098）與自訂題庫儲存流程**：`#toast` 升級為 `popover="manual"` Top Layer 顯示，點擊 `#btnSaveCustom` 儲存成功後自動關閉 `#helpDialog`。
+  4. **全題庫混抽（125 題）＋ 有意義分享（R053）**：`#packGrid` 置頂新增「全題庫混抽」模式（開啟分類提示時動態顯示當前題目所屬主題）；`#btnShare` 支援自訂題庫 `#deck=` URL Hash 匯入／分享，以及計分後複製本場即時戰報。
+  5. **計分復原（R099）、熱區與投影對比度（R100）與術語統一**：新增 `#btnUndoScore` 單鍵復原上一筆加／扣分、`#teamNamesGrid` 依 `teamCount` 動態顯示、`.icon-btn` / `.chip-btn` / `.score-btn-minus` / `.dlg-btn` 補齊至 44px、調亮暗色 `--ok` 與 `--ink-subtle` 對比度，並將「揭露速度／開始揭露」統一為「顯影速度／開始顯影」。
+- 靜態與離線驗證：`node --test tools/verify.mjs` **19/19 PASS**（已重建 `offline.html`）。
+- 穩定度靜態快篩：`stability-lint.mjs pixel-peel` **0 error / 0 warn**。
 - 混沌煙霧測試：`stability-smoke.mjs pixel-peel` **5/5 gates PASS**。
-- 產品 E2E（Edge Headless CDP）：Setup、Canvas 顯影、定格鎖定（19%）、揭曉正解、鍵盤 `Space / Enter / N / 1`、計分 `5→4`、自訂題庫 3 題、`localStorage` 重載保留、手機 390×844 亮色主題、`de`／`ar` RTL 零溢位、`file://offline.html` 皆 **0 error / 0 overflow**，並已完成截圖視覺檢視。
-- 正式站端點驗證：本機對 `peterkuo.github.io:443` 連線逾時（環境限制，與 `spot-report` 相同），故以 GitHub API 核實 `pages` 與 `pages/builds/latest` 皆為 `status: built`、`error: null`、`https_enforced: true`（commit `393984ad187ecaf2eec3ec11a19ff589c3374521`）。待外部網路可連時補跑 `node tools/smoke.mjs --url https://peterkuo.github.io/pixel-peel/`。
+- 正式站端點驗證：本機對 `peterkuo.github.io:443` 連線逾時（環境限制，與 `spot-report` 相同），待外部網路可連時補跑 `node tools/smoke.mjs --url https://peterkuo.github.io/pixel-peel/`。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell

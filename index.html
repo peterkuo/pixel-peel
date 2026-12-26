@@ -93,7 +93,7 @@
 
         <div class="setup-row-split">
           <div class="setup-block">
-            <h2 id="speedSectionLabel">揭露速度</h2>
+            <h2 id="speedSectionLabel">顯影速度</h2>
             <div id="speedGroup" class="segmented" role="radiogroup" aria-labelledby="speedSectionLabel">
               <button type="button" class="seg-btn" data-speed="25" role="radio" aria-checked="false">
                 <span class="seg-label" id="speedSlowLabel">慢</span>
@@ -143,6 +143,13 @@
             </button>
             <span id="hudPackBadge" class="hud-badge"></span>
             <span id="hudRoundNum" class="hud-num" dir="ltr">1 / 25</span>
+            <button id="btnUndoScore" class="chip-btn chip-undo" type="button" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"></path>
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+              </svg>
+              <span id="btnUndoScoreLabel">復原加分</span>
+            </button>
           </div>
 
           <div class="hud-right" dir="ltr">
@@ -158,7 +165,7 @@
         <div class="canvas-bezel" id="canvasBezel">
           <canvas id="peelCanvas" aria-label="Pixel Peel Stage"></canvas>
           <div id="canvasOverlay" class="canvas-overlay">
-            <p id="canvasPrompt" class="canvas-prompt">按「開始揭露」或空白鍵</p>
+            <p id="canvasPrompt" class="canvas-prompt">按「開始顯影」或空白鍵</p>
           </div>
           <div id="answerHintBar" class="answer-hint-bar" hidden></div>
           <div class="bezel-progress" aria-hidden="true">
@@ -169,7 +176,7 @@
           </div>
         </div>
 
-        <div class="controls-dock">
+        <div id="controlsDock" class="controls-dock" data-phase="ready">
           <button id="btnPrimaryPeel" class="dock-btn dock-primary" type="button">
             <svg id="iconPlayPeel" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="6 4 20 12 6 20 6 4"></polygon>
@@ -178,7 +185,7 @@
               <rect x="6" y="5" width="4" height="14" rx="1"></rect>
               <rect x="14" y="5" width="4" height="14" rx="1"></rect>
             </svg>
-            <span id="btnPrimaryLabel">開始揭露</span>
+            <span id="btnPrimaryLabel">開始顯影</span>
             <kbd class="key-badge">Space</kbd>
           </button>
 
@@ -302,7 +309,7 @@
     </footer>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <div id="shareFallbackBar" class="share-fallback-bar" role="region" aria-label="Share link" hidden>
     <label for="shareFallbackInput" data-text="shareManual">Copy this link to share:</label>

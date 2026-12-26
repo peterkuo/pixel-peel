@@ -2,7 +2,7 @@
 
 > **Live site / 正式網址**：<https://peterkuo.github.io/pixel-peel/>
 > **App directory / 公開目錄**：<https://peterkuo.github.io/webApps/>
-> **Status / 狀態**：`v001 · Beta`（MIT License · by TaiOne）
+> **Status / 狀態**：`v002 · Beta`（MIT License · by TaiOne）
 
 B 級投影幕與聚會專用**色塊漸顯猜詞大戰**！100% 純靜態離線可用、零廣告、零帳號、零外部 CDN，打開畫面 3 秒就能開局。
 
